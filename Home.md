@@ -27,5 +27,6 @@ ranked, deep-linked search through [wiki-search](https://github.com/uhop/wiki-se
   additions, the package-manager steps, and the bundled examples.
 - [Passwordless sudo and doas](./Passwordless-sudo-and-doas) &mdash; the rules that let package
   updates run unattended, and what they cost.
+- [Release notes](./Release-notes) &mdash; what changed in each version.
 - [Design notes](https://github.com/uhop/playbash/blob/main/dev-docs/playbash-design.md) &mdash; why
   each part works as it does.

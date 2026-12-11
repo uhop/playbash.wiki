@@ -7,3 +7,4 @@
 - [Usage](Usage)
 - [Playbooks](Playbooks)
 - [Passwordless sudo and doas](Passwordless-sudo-and-doas)
+- [Release notes](Release-notes)
