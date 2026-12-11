@@ -158,5 +158,5 @@ To change one, copy it to `~/.local/bin` under its playbook name and edit the co
 bundled one:
 
 ```bash
-cp "$(npm root -g)/playbash/examples/weekly" ~/.local/bin/playbash-weekly
+cp "$(playbash --libs)/../examples/weekly" ~/.local/bin/playbash-weekly
 ```
