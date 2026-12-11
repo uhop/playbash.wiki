@@ -134,10 +134,11 @@ playbash_pkg_reboot_check
 - `playbash_pkg_reboot_check` reports a reboot that installed updates wait for:
   `/var/run/reboot-required` on Debian, or `needs-restarting -r` on Fedora.
 
-`-y` answers the manager's prompts. Each step prints its command line, then runs it, as root through
-`doas` where `/etc/doas.conf` exists, else through `sudo`. The command lines never change, so a
-passwordless rule can name each one; for the list and the rules, see
-[Passwordless sudo and doas](./Passwordless-sudo-and-doas).
+`-y` answers the manager's prompts. `softwareupdate` runs as you, and some macOS updates, usually
+macOS itself, ask for a password; that host then stops with `needs sudo`. Each step prints its
+command line, then runs it, as root through `doas` where `/etc/doas.conf` exists, else through
+`sudo`. The command lines never change, so a passwordless rule can name each one; for the list and
+the rules, see [Passwordless sudo and doas](./Passwordless-sudo-and-doas).
 
 ## Bundled examples
 

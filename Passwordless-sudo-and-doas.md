@@ -24,7 +24,9 @@ the commands that need root:
 | snap              | `snap refresh`                       |                                         |
 
 Homebrew, the Mac App Store (`mas`), Flatpak, and macOS software updates (`softwareupdate`) run as
-you and need no rule.
+you, so no rule covers them. Most macOS updates install without a password, but some, usually
+updates to macOS itself, ask for one. `playbash` then stops that host with `needs sudo`, which tells
+you such an update is waiting; install it at the Mac.
 
 ## Why each rule names its arguments
 
