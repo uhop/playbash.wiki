@@ -28,20 +28,21 @@ playbash get all /etc/hostname /tmp/hostname-{host}.txt # copy a file from every
 Every command takes its targets first: a comma-separated list of hosts and groups from the
 [inventory](#inventory), `-name` to remove one, and `@self` for this machine.
 
-| Command                                         | What it does                                                           |
-| ----------------------------------------------- | ---------------------------------------------------------------------- |
-| `playbash run TARGETS PLAYBOOK`                 | Run a playbook by name, or a script or a folder by path                |
-| `playbash push TARGETS SCRIPT_PATH`             | Upload a script or a folder and run it                                 |
-| `playbash debug TARGETS PLAYBOOK`               | Run with the live view off and every event, `info` too, in the summary |
-| `playbash exec TARGETS [--] COMMAND...`         | Run one command through the same pipeline, with no playbook            |
-| `playbash put TARGETS LOCAL_PATH [REMOTE_PATH]` | Copy a file or a folder to the targets                                 |
-| `playbash get TARGETS REMOTE_PATH [LOCAL_PATH]` | Copy a file or a folder from the targets                               |
-| `playbash list`                                 | List the playbooks this machine can run; bundled ones are marked       |
-| `playbash hosts`                                | List the hosts with their addresses, then the groups                   |
-| `playbash log [HOST] [PLAYBOOK]`                | Show the latest log of a run, with terminal escapes removed            |
-| `playbash log [HOST] [PLAYBOOK] --stats`        | Count the logs and their sizes, by host or by playbook                 |
-| `playbash log [HOST] [PLAYBOOK] --prune AGE`    | Delete logs older than AGE; a dry run unless `--apply` is given        |
-| `playbash doctor`                               | Check this machine's setup and every host's reach                      |
+| Command                                         | What it does                                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| `playbash run TARGETS PLAYBOOK`                 | Run a playbook by name, or a script or a folder by path                         |
+| `playbash push TARGETS SCRIPT_PATH`             | Upload a script or a folder and run it                                          |
+| `playbash debug TARGETS PLAYBOOK`               | Run with the live view off and every event, `info` too, in the summary          |
+| `playbash exec TARGETS [--] COMMAND...`         | Run one command through the same pipeline, with no playbook                     |
+| `playbash put TARGETS LOCAL_PATH [REMOTE_PATH]` | Copy a file or a folder to the targets                                          |
+| `playbash get TARGETS REMOTE_PATH [LOCAL_PATH]` | Copy a file or a folder from the targets                                        |
+| `playbash list`                                 | List the playbooks this machine can run; bundled ones are marked                |
+| `playbash hosts`                                | List the hosts with their addresses, then the groups                            |
+| `playbash log [HOST] [PLAYBOOK]`                | Show the latest log of a run, with terminal escapes removed                     |
+| `playbash log [HOST] [PLAYBOOK] --stats`        | Count the logs and their sizes, by host or by playbook                          |
+| `playbash log [HOST] [PLAYBOOK] --prune AGE`    | Delete logs older than AGE; a dry run unless `--apply` is given                 |
+| `playbash doctor`                               | Check this machine's setup and every host's reach                               |
+| `playbash --libs`                               | Print the folder of the installed package's `playbash.sh` and `playbash-pkg.sh` |
 
 ### Options
 

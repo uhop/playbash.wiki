@@ -51,6 +51,14 @@ Every run stages the helper, `playbash.sh`, in `~/.cache/playbash-staging` on it
 default, so the script also runs by hand on any host that `playbash` has reached once. Run by hand,
 with no `PLAYBASH_REPORT` set, the helper prints its events to stderr.
 
+A script that `playbash` doesn't run, such as a cron job or a maintenance command, sources the
+helper from the installed package, whose folder `playbash --libs` prints:
+
+```bash
+source "$(playbash --libs)/playbash.sh"
+source "$(playbash --libs)/playbash-pkg.sh"
+```
+
 The helper runs under bash 3.2, so a playbook that uses only it runs on a Mac's `/bin/bash`.
 
 ### Sections
