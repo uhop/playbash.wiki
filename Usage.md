@@ -145,7 +145,9 @@ The following inventory has three groups and two hosts with addresses of their o
 - **An object with `address`** is the same, with other keys kept for your reference. Users, ports,
   and keys belong in `~/.ssh/config`.
 
-A host or group name can't be empty, hold a comma, or start with `-` or `@`.
+A host or group name holds only letters, digits, `.`, `_`, and `-`, and starts with a letter, a
+digit, or `_`. A name reaches remote command lines and log paths, so `playbash` refuses any other
+before it connects.
 
 ### A host's own playbooks and pushed ones
 
