@@ -76,6 +76,17 @@ A `get` from several hosts needs `{host}` in the local path, so that one host's 
 overwrite another's. The default local path is the file's name for one target, and `{host}-NAME` for
 several.
 
+### What a copy keeps and replaces
+
+- **A file keeps its permissions** in both directions, so a private key stays private. `get` leaves
+  a setuid, setgid, or sticky bit behind.
+- **A file is replaced only by a whole one.** It arrives under a temporary name, and a copy that
+  fails or that you cancel leaves the old file as it was.
+- **A file never replaces a folder.** To put a file in a folder, end the path with `/`:
+  `playbash put web1 ./nginx.conf /etc/nginx/`.
+- **A folder is merged** into the one that is there. If some of its files can't be read, the copy
+  fails and names them, and the other files are copied.
+
 ### Custom playbook paths
 
 A playbook argument to `run` or `debug` that contains `/` is a path to a script, which is always
