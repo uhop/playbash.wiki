@@ -228,8 +228,10 @@ of the host that printed most recently, kept on screen for at least 500 ms. `exe
 output in the summary instead; `-n 5` turns the live lines on. Each host's log goes to
 `~/.cache/playbash/runs/HOST/PLAYBOOK/`.
 
-After the run, each host's events print in the order of the targets. Identical events from several
-hosts appear once more at the end as one line, such as `⏵ reboot · 3 hosts: web1, web2, db1`.
+After the run, each host's events print in the order of the targets. What several hosts share
+appears once more at the end as one line: an action of the same kind, such as
+`⏵ reboot · 3 hosts: web1, web2, db1`, or the same warning, such as
+`⚠ ntp · clock is off · 2 hosts: web1, db1`.
 
 ## Keep a run's output
 
@@ -262,6 +264,9 @@ cancels the whole run.
 - **The host on screen** is the one the status board showed a second before the press, since focus
   can move just before the press lands. The board keeps that host on screen for 3 seconds and names
   it. In a single-host run, it's that host.
+- **A quiet host is marked.** When a host prints nothing for 30 seconds, the live view says how long
+  it has been: `· quiet 95s`. It may be working, like a copy that prints nothing, or it may wait for
+  a server that stalled. `playbash` never stops it for that by itself.
 - **What stops** is the section that host runs. Its playbook goes on to the next section, the
   summary lists `section interrupted`, and the host ends with `exit 1`. With `exec`, the command
   stops.
@@ -349,6 +354,13 @@ playbash run @self daily
 ```
 
 The output is plain text, ready for a log; see [Keep a run's output](#keep-a-runs-output).
+
+Nobody is there to press Ctrl-C when a command hangs. To stop a host that prints nothing for a given
+number of seconds, set `PLAYBASH_STDIN_WATCH_TIMEOUT`. Choose more than your quietest step needs:
+
+```bash
+PLAYBASH_STDIN_WATCH_TIMEOUT=1800 playbash run @self daily
+```
 
 ## Sudo support
 
