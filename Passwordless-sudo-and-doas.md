@@ -10,9 +10,8 @@ needs one of two things on each target:
 
 ## The command lines
 
-A step in `playbash-pkg.sh` runs as root through `doas` where `/etc/doas.conf` exists, else through
-`sudo`, and the command lines never change. With `-y`, as the bundled playbooks run them, these are
-the commands that need root:
+A step in `playbash-pkg.sh` that needs root runs through `sudo`, and the command lines never change.
+With `-y`, as the bundled playbooks run them, these are the commands that need root:
 
 | Package manager   | Upgrade (`daily`, `weekly`)          | Clean (`clean`)                         |
 | ----------------- | ------------------------------------ | --------------------------------------- |
@@ -87,6 +86,18 @@ name plain. On Fedora, use `%wheel` and the `dnf` lines from the table.
 
 ## doas
 
+The steps always call `sudo`. On a host that uses `doas`, make `sudo` run it in one of two ways:
+
+- **Install a `sudo` command that calls `doas`**, such as Alpine's `doas-sudo-shim` package. Every
+  playbook then works unchanged, the bundled ones included.
+- **Set an alias in your own playbook**, before the line that sources `playbash-pkg.sh`:
+
+  ```bash
+  shopt -s expand_aliases
+  alias sudo=doas
+  source "$PLAYBASH_LIBS/playbash-pkg.sh"
+  ```
+
 `doas` reads its rules from `/etc/doas.conf`, one line for each command line, with `args` naming the
 arguments exactly. A rule grants them to the group that may use `doas`: `:wheel` in this example, or
 `:sudo` on Debian and Ubuntu:
@@ -108,8 +119,6 @@ doas -C /etc/doas.conf /usr/bin/apt update
 
 The `persist` keyword caches a password for five minutes, with no setting to make it longer, so for
 a playbook that runs longer, passwordless rules are the way to avoid a second prompt.
-
-`playbash` uses `doas` only where `/etc/doas.conf` exists; a target with both uses `doas`.
 
 ## Without rules: --sudo
 

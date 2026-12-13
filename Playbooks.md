@@ -63,11 +63,16 @@ The helper runs under bash 3.2, so a playbook that uses only it runs on a Mac's 
 
 ### Sections
 
-- `playbash_section NAME COMMAND [ARGS...]` runs COMMAND, a function or a program, in a subshell
-  with `set -e` on. A failure is recorded under NAME, and the playbook goes on to the next line.
+- `playbash_section NAME COMMAND [ARGS...]` prints NAME as a heading, then runs COMMAND, a function
+  or a program, in a subshell with `set -e` on. A failure is recorded under NAME, and the playbook
+  goes on to the next line.
 - `playbash_section_report` records the failed sections as one error and returns 1 when any failed.
   Make it the playbook's last command, so the run's status says whether every section passed.
 - `playbash_section_reset` forgets the failures recorded so far.
+
+The heading follows a blank line. It is bold cyan when the playbook's output is a terminal, as on
+every remote host and in a run by hand, and plain in an `@self` run or a pipe. To turn the color off
+in a run by hand, set `NO_COLOR` or `PLAYBASH_NO_COLOR` to any value.
 
 A single Ctrl-C at the runner interrupts the section running on the host on screen, and the playbook
 goes on. Run by hand, one Ctrl-C ends the running section, and a second within 2 seconds ends the
@@ -136,9 +141,9 @@ playbash_pkg_reboot_check
 
 `-y` answers the manager's prompts. `softwareupdate` runs as you, and some macOS updates, usually
 macOS itself, ask for a password; that host then stops with `needs sudo`. Each step prints its
-command line, then runs it, as root through `doas` where `/etc/doas.conf` exists, else through
-`sudo`. The command lines never change, so a passwordless rule can name each one; for the list and
-the rules, see [Passwordless sudo and doas](./Passwordless-sudo-and-doas).
+command line in the heading's color, then runs it, through `sudo` where it needs root. The command
+lines never change, so a passwordless rule can name each one; for the list, the rules, and hosts
+that use `doas`, see [Passwordless sudo and doas](./Passwordless-sudo-and-doas).
 
 ## Bundled examples
 
