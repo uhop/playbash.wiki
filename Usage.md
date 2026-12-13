@@ -231,6 +231,28 @@ output in the summary instead; `-n 5` turns the live lines on. Each host's log g
 After the run, each host's events print in the order of the targets. Identical events from several
 hosts appear once more at the end as one line, such as `⏵ reboot · 3 hosts: web1, web2, db1`.
 
+## Keep a run's output
+
+`playbash` prints everything a run has to say on standard output, the summary included, so a file
+holds the whole story:
+
+```bash
+playbash run web1 daily > daily.log
+playbash exec all -- uname -a | less
+```
+
+- **In a file or a pipe, the output is plain text**: no colors, no other terminal escapes, and no
+  live view. A progress bar leaves only its last state.
+- **Standard error holds only what went wrong with `playbash` itself**, such as an inventory it
+  can't read. With `--report`, standard output holds the report, and the summary moves to standard
+  error.
+- **A command's output is for reading, not an exact copy.** On a host, a command runs in a terminal,
+  which joins its errors with its output. To copy a file, use `get`.
+- **If the reader quits**, as `head` does, the run is cancelled.
+
+To turn off colors on a terminal, set `NO_COLOR`, or `PLAYBASH_NO_COLOR` for `playbash` alone, to
+any value.
+
 ## Interrupt a run with Ctrl-C
 
 A single Ctrl-C interrupts the running section of the host on screen, and the run goes on. Use it
@@ -243,8 +265,8 @@ cancels the whole run.
 - **What stops** is the section that host runs. Its playbook goes on to the next section, the
   summary lists `section interrupted`, and the host ends with `exit 1`. With `exec`, the command
   stops.
-- **Without a terminal**, as under a scheduler, and during `put` and `get`, a single Ctrl-C cancels
-  everything.
+- **Without a live view**, as under a scheduler, with the output in a file or a pipe, and during
+  `put` and `get`, a single Ctrl-C cancels everything.
 
 ## Self detection
 
@@ -265,7 +287,7 @@ way.
 Every run writes the host's full output, raw terminal escapes included, to
 `~/.cache/playbash/runs/HOST/PLAYBOOK/TIMESTAMP.log`. **Don't print these files with `cat`**: an
 escape sequence in the raw output can take over your terminal. `playbash log` removes the dangerous
-escapes and keeps colors:
+escapes, and keeps colors on a terminal:
 
 ```bash
 playbash log                  # the latest run on any host
@@ -326,7 +348,7 @@ timer, or launchd:
 playbash run @self daily
 ```
 
-Without a terminal, the runner prints plain output with no live view and no colors, ready for a log.
+The output is plain text, ready for a log; see [Keep a run's output](#keep-a-runs-output).
 
 ## Sudo support
 
