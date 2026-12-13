@@ -180,7 +180,7 @@ turn it on, add `eval "$(playbash --bash-completion)"` to `~/.bashrc`.
 ### @self
 
 `@self` is this machine, under its hostname. It runs as a local child process with no SSH, which
-makes it the form for scheduled runs (`playbash run @self daily --report`). It works in lists too:
+makes it the form for scheduled runs (`playbash run @self daily`). It works in lists too:
 `playbash run all,@self daily`. Any other name for this machine is skipped (see
 [Self detection](#self-detection)), and a group can't name `@self`.
 
@@ -312,11 +312,10 @@ To run a playbook on a schedule, have each machine run its own copy on `@self` f
 timer, or launchd:
 
 ```bash
-playbash run @self daily --report
+playbash run @self daily
 ```
 
-`--report` prints a plain-text summary of the actionable events, ready for a notification. Without a
-terminal, the runner prints plain output with no live view and no colors, ready for a log.
+Without a terminal, the runner prints plain output with no live view and no colors, ready for a log.
 
 ## Sudo support
 

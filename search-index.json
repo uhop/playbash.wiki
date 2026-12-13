@@ -260,7 +260,7 @@
       "title": "Usage",
       "heading": "@self",
       "anchor": "self",
-      "text": "@self is this machine, under its hostname. It runs as a local child process with no SSH, which makes it the form for scheduled runs (playbash run @self daily --report). It works in lists too: playbash run all,@self daily. Any other name for this machine is skipped (see Self detection), and a group can't name @self."
+      "text": "@self is this machine, under its hostname. It runs as a local child process with no SSH, which makes it the form for scheduled runs (playbash run @self daily). It works in lists too: playbash run all,@self daily. Any other name for this machine is skipped (see Self detection), and a group can't name @self."
     },
     {
       "id": 32,
@@ -324,7 +324,7 @@
       "title": "Usage",
       "heading": "Scheduled runs",
       "anchor": "scheduled-runs",
-      "text": "To run a playbook on a schedule, have each machine run its own copy on @self from cron, a systemd timer, or launchd: playbash run @self daily --report --report prints a plain-text summary of the actionable events, ready for a notification. Without a terminal, the runner prints plain output with no live view and no colors, ready for a log."
+      "text": "To run a playbook on a schedule, have each machine run its own copy on @self from cron, a systemd timer, or launchd: playbash run @self daily Without a terminal, the runner prints plain output with no live view and no colors, ready for a log."
     },
     {
       "id": 40,
