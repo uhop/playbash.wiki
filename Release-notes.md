@@ -1,5 +1,42 @@
 # Release notes
 
+## 4.1.0 (2026-12-13)
+
+**Upgrade if you use `get`.** In 4.0.0, `playbash get` of a file that the host didn't have emptied
+the local file of that name and reported success. It happened on hosts with zstd.
+
+- **Breaking: the summary goes to standard output**, with the rest of the run. Standard error holds
+  only the errors of `playbash` itself. A script that read the summary from standard error must read
+  standard output. With `--report`, standard output holds the report, and the summary stays on
+  standard error.
+- **Breaking: the package-manager steps always call `sudo`.** 4.0.0 called `doas` where it found
+  `/etc/doas.conf`. A host that has `doas` without `sudo` needs a `sudo` command that runs `doas`,
+  or an alias; see the [sudo and doas guide](./Passwordless-sudo-and-doas#doas).
+- **Silence doesn't stop a playbook.** 4.0.0 stopped a host that printed nothing for 90 seconds,
+  which ended quiet commands such as a long `rsync`. The live view marks a quiet host instead
+  (`· quiet 95s`), and `PLAYBASH_STDIN_WATCH_TIMEOUT` sets a limit for
+  [unattended runs](./Usage#scheduled-runs).
+- **Section headings.** `playbash_section` prints its name before the command runs, and the package
+  steps print their command lines in the same color.
+- **Output you can keep.** In a file or a pipe, a run prints plain text, whole, however slow the
+  reader is. 4.0.0 left color codes in it and dropped what a slow reader hadn't taken. A reader that
+  quits, as `head` does, cancels the run. For more information, see
+  [Keep a run's output](./Usage#keep-a-runs-output).
+- **Safer copies.** A file replaces the old one only once it has arrived whole, `get` keeps its
+  permissions as `put` does, and files of 2 GiB and larger work. `put` refuses to replace a folder
+  with a file; 4.0.0 saved the file in the folder under a hidden temporary name. For more
+  information, see [What a copy keeps and replaces](./Usage#what-a-copy-keeps-and-replaces).
+- **Clearer summaries.** A warning that several hosts share shows its text, different warnings stay
+  apart, and an error names its target.
+
+Fixed:
+
+- A warning or an error with a color code in its text was lost.
+- `put` of a folder stopped responding when `tar` reported many errors.
+- A host that refused a large `put` ended the run for every host.
+- A run that failed could exit with status 0.
+- One failed connection turned off compression for that host until the next `playbash doctor`.
+
 ## 4.0.0 (2026-12-10)
 
 **The first release as a package of its own.** `playbash` moved out of the dotfiles into its own

@@ -90,7 +90,8 @@ Events reach the summary at the end of the run:
 - `playbash_reboot MESSAGE` is the action `reboot`.
 - `playbash_step NAME` labels the events that follow; `playbash_section` sets it.
 
-The summary groups identical events across hosts into one line, such as `⏵ reboot · 3 hosts`.
+What several hosts share appears in the summary as one line: an action of the same kind, such as
+`⏵ reboot · 3 hosts`, or the same warning.
 
 ## Host-local additions
 
