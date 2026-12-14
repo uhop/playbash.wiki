@@ -19,8 +19,8 @@ the local file of that name and reported success. It happened on hosts with zstd
 - **Section headings.** `playbash_section` prints its name before the command runs, and the package
   steps print their command lines in the same color.
 - **Output you can keep.** In a file or a pipe, a run prints plain text, whole, however slow the
-  reader is. 4.0.0 left color codes in it and dropped what a slow reader hadn't taken. A reader that
-  quits, as `head` does, cancels the run. For more information, see
+  reader is. 4.0.0 left color codes in it and dropped what a slow reader hadn't taken. On one host,
+  a reader that quits, as `head` does, cancels the run. For more information, see
   [Keep a run's output](./Usage#keep-a-runs-output).
 - **Safer copies.** A file replaces the old one only once it has arrived whole, `get` keeps its
   permissions as `put` does, and files of 2 GiB and larger work. `put` refuses to replace a folder
