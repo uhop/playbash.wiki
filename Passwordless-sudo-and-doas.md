@@ -117,22 +117,14 @@ rule, give `doas -C` the file and a command line; it prints `permit nopass` when
 doas -C /etc/doas.conf /usr/bin/apt update
 ```
 
-The `persist` keyword caches a password for five minutes, with no setting to make it longer, so for
-a playbook that runs longer, passwordless rules are the way to avoid a second prompt.
+The `persist` keyword caches a password for five minutes, with no setting to make it longer. A
+playbook that runs longer can prompt again, and `--sudo` answers that prompt too.
 
 ## Without rules: --sudo
 
-`playbash run all daily --sudo` asks for your password once, before the run, and types it into each
-host's `sudo` or `doas` prompt. The same password goes to every host. A wrong password stops its
-host with `wrong password`. `sudo` remembers the password for five minutes by default, so a playbook
-that waits longer between two `sudo` steps prompts again, and the runner takes the second prompt for
-a wrong password; for that playbook, raise `timestamp_timeout` in a drop-in of its own:
-
-```bash
-echo 'Defaults timestamp_timeout=30' | sudo tee /etc/sudoers.d/timeout
-sudo chmod 0440 /etc/sudoers.d/timeout
-sudo visudo -cf /etc/sudoers.d/timeout
-```
+`playbash run all daily --sudo` asks for your password once, before the run, and types it at every
+`sudo` or `doas` prompt of each host. The same password goes to every host. A wrong password stops
+its host with `wrong password`.
 
 For more information about `--sudo`, including `put` and `get` on root-owned files, see
 [Usage](./Usage#sudo-support).

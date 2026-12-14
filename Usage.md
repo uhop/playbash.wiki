@@ -383,14 +383,11 @@ You type the password once, before the run, with echo off. The runner types it i
 prompt when the prompt appears, the same password for every host.
 
 - **A wrong password** stops its host with `wrong password` within about 3 seconds.
-- **Several `sudo` steps** need the password once: `sudo` remembers it for five minutes in the same
-  session. A playbook that waits longer between two steps prompts again, and the runner takes that
-  for a wrong password;
-  [Passwordless sudo and doas](./Passwordless-sudo-and-doas#without-rules---sudo) shows how to raise
-  the window.
+- **Every prompt gets the password.** `sudo` remembers it for five minutes in the same session, so a
+  long playbook can prompt more than once.
 - **The password** stays in the runner's memory and travels only through the encrypted SSH channel
-  to the host's prompt. `sudo` turns echo off before it reads, so the password doesn't appear in the
-  output.
+  to the host's prompt. `sudo` and `doas` turn echo off before they read, so the password doesn't
+  appear in the output. Text that only looks like a prompt gets no password, because echo is on.
 
 ### Sudo for put and get
 
