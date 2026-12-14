@@ -71,8 +71,8 @@ The helper runs under bash 3.2, so a playbook that uses only it runs on a Mac's 
 - `playbash_section_reset` forgets the failures recorded so far.
 
 The heading follows a blank line. It is bold cyan when the playbook's output is a terminal, as on
-every remote host and in a run by hand, and plain in an `@self` run or a pipe. To turn the color off
-in a run by hand, set `NO_COLOR` or `PLAYBASH_NO_COLOR` to any value.
+every host and in a run by hand, and plain in a pipe. To turn the color off in a run by hand, set
+`NO_COLOR` or `PLAYBASH_NO_COLOR` to any value.
 
 A section can run a script that has sections of its own. Each inner section goes by its full name,
 `OUTER/NAME`, in its heading and in the summary. This playbook runs two scripts:
@@ -99,8 +99,7 @@ package manager, the summary of a run where three of them failed says which and 
     /home/me/.cache/playbash/runs/web1/daily/2026-12-14T17-00-27-281Z.log
 ```
 
-The `…` lines are the last two that the section printed, which usually say why it failed. An `@self`
-run shows the last lines of the whole run instead.
+The `…` lines are the last two that the section printed, which usually say why it failed.
 
 End `update-stacks` and `update-packages` with `playbash_section_report` too. The summary then
 leaves out `docker` and `updates`, which failed only because a section inside them did.

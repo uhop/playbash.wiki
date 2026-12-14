@@ -190,8 +190,9 @@ turn it on, add `eval "$(playbash --bash-completion)"` to `~/.bashrc`.
 
 ### @self
 
-`@self` is this machine, under its hostname. It runs as a local child process with no SSH, which
-makes it the form for scheduled runs (`playbash run @self daily`). It works in lists too:
+`@self` is this machine, under its hostname. It runs with no SSH and needs `python3`, and otherwise
+works like any other host: a playbook gets a terminal, and `--sudo` and Ctrl-C work. That makes it
+the form for scheduled runs (`playbash run @self daily`). It works in lists too:
 `playbash run all,@self daily`. Any other name for this machine is skipped (see
 [Self detection](#self-detection)), and a group can't name `@self`.
 
