@@ -44,6 +44,12 @@ chmod +x ~/.local/bin/playbash-backup
 playbash run all backup
 ```
 
+## What a playbook gets
+
+Under `playbash`, a playbook runs in a terminal of the same size as yours, or 80 columns by 24 rows
+when your output goes to a file or a pipe. Its messages are in English, and dates, numbers, and sort
+order follow the `C` locale on every host, in UTF-8. Run by hand, it uses your own settings.
+
 ## The helper
 
 Every run stages the helper, `playbash.sh`, in `~/.cache/playbash-staging` on its host, and sets
