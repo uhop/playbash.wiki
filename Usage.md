@@ -228,9 +228,9 @@ of the host that printed most recently, kept on screen for at least 500 ms. `exe
 output in the summary instead; `-n 5` turns the live lines on. Each host's log goes to
 `~/.cache/playbash/runs/HOST/PLAYBOOK/`.
 
-After the run, each host's events print in the order of the targets. What several hosts share
-appears once more at the end as one line: an action of the same kind, such as
-`⏵ reboot · 3 hosts: web1, web2, db1`, or the same warning, such as
+After the run, each host's events print in the order of the targets, and a failed section prints its
+last two lines under its name. What several hosts share appears once more at the end as one line: an
+action of the same kind, such as `⏵ reboot · 3 hosts: web1, web2, db1`, or the same warning, such as
 `⚠ ntp · clock is off · 2 hosts: web1, db1`.
 
 ## Keep a run's output
@@ -268,8 +268,8 @@ cancels the whole run.
   it has been: `· quiet 95s`. It may be working, like a copy that prints nothing, or it may wait for
   a server that stalled. `playbash` never stops it for that by itself.
 - **What stops** is the section that host runs. Its playbook goes on to the next section, the
-  summary lists `section interrupted`, and the host ends with `exit 1`. With `exec`, the command
-  stops.
+  summary lists the section as `interrupted`, and the host ends with `exit 1`. With `exec`, the
+  command stops.
 - **Without a live view**, as under a scheduler, with the output in a file or a pipe, and during
   `put` and `get`, a single Ctrl-C cancels everything.
 
@@ -292,7 +292,8 @@ way.
 Every run writes the host's full output, raw terminal escapes included, to
 `~/.cache/playbash/runs/HOST/PLAYBOOK/TIMESTAMP.log`. **Don't print these files with `cat`**: an
 escape sequence in the raw output can take over your terminal. `playbash log` removes the dangerous
-escapes, and keeps colors on a terminal:
+escapes, and keeps colors on a terminal. When a run fails, its summary prints the command that opens
+the log, then the path, which stays right after a rerun:
 
 ```bash
 playbash log                  # the latest run on any host

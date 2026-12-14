@@ -66,13 +66,44 @@ The helper runs under bash 3.2, so a playbook that uses only it runs on a Mac's 
 - `playbash_section NAME COMMAND [ARGS...]` prints NAME as a heading, then runs COMMAND, a function
   or a program, in a subshell with `set -e` on. A failure is recorded under NAME, and the playbook
   goes on to the next line.
-- `playbash_section_report` records the failed sections as one error and returns 1 when any failed.
-  Make it the playbook's last command, so the run's status says whether every section passed.
+- `playbash_section_report` returns 1 when any section failed. Make it the playbook's last command,
+  so the run's status says whether every section passed. Run by hand, it also lists the failed ones.
 - `playbash_section_reset` forgets the failures recorded so far.
 
 The heading follows a blank line. It is bold cyan when the playbook's output is a terminal, as on
 every remote host and in a run by hand, and plain in an `@self` run or a pipe. To turn the color off
 in a run by hand, set `NO_COLOR` or `PLAYBASH_NO_COLOR` to any value.
+
+A section can run a script that has sections of its own. Each inner section goes by its full name,
+`OUTER/NAME`, in its heading and in the summary. This playbook runs two scripts:
+
+```bash
+playbash_section docker   update-stacks
+playbash_section updates  update-packages
+playbash_section_report
+```
+
+When `update-stacks` runs a section for each Docker stack, and `update-packages` one for each
+package manager, the summary of a run where three of them failed says which and of what kind:
+
+```
+✗ web1 daily exit 1 in 74.8s
+  ⚠ docker/media · failed (exit 1)
+    … toomanyrequests: retry-after: 12.338µs, allowed: 44000/minute
+  ⚠ docker/monitor · failed (exit 1)
+    … Error response from daemon: Get "https://lscr.io/v2/": net/http: TLS handshake timeout
+  ⚠ updates/apt · failed (exit 100)
+    … Error: Failed to fetch http://archive.ubuntu.com/ubuntu/dists/resolute/InRelease
+    … Error: Some index files failed to download.
+  ↳ playbash log web1 daily
+    /home/me/.cache/playbash/runs/web1/daily/2026-12-14T17-00-27-281Z.log
+```
+
+The `…` lines are the last two that the section printed, which usually say why it failed. An `@self`
+run shows the last lines of the whole run instead.
+
+End `update-stacks` and `update-packages` with `playbash_section_report` too. The summary then
+leaves out `docker` and `updates`, which failed only because a section inside them did.
 
 A single Ctrl-C at the runner interrupts the section running on the host on screen, and the playbook
 goes on. Run by hand, one Ctrl-C ends the running section, and a second within 2 seconds ends the
