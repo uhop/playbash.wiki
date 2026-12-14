@@ -251,7 +251,7 @@ playbash exec all -- uname -a | less
 - **A command's output is for reading, not an exact copy.** On a host, a command runs in a terminal,
   which joins its errors with its output. To copy a file, use `get`.
 - **If the reader quits**, as `head` does, the run goes on, and its log has the rest of the output.
-  To cancel the run, press Ctrl-C.
+  To cancel the run, press Ctrl-C. A run on one host says so if standard error is a terminal.
 
 To turn off colors on a terminal, set `NO_COLOR`, or `PLAYBASH_NO_COLOR` for `playbash` alone, to
 any value.
