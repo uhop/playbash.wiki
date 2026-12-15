@@ -383,11 +383,27 @@ You type the password once, before the run, with echo off. The runner types it i
 prompt when the prompt appears, the same password for every host.
 
 - **A wrong password** stops its host with `wrong password` within about 3 seconds.
-- **Every prompt gets the password.** `sudo` remembers it for five minutes in the same session, so a
-  long playbook can prompt more than once.
+- **Every `sudo` and `doas` prompt gets the password.** `sudo` remembers it for five minutes in the
+  same session, so a long playbook can prompt more than once.
+- **Another program's `Password:` prompt doesn't get it** and stops its host with `needs password`.
+  `su` and `docker login` ask that way, for a password that isn't the one you typed. So does a
+  `sudo` in a terminal of its own inside the playbook's, such as the one `ssh -t` opens.
 - **The password** stays in the runner's memory and travels only through the encrypted SSH channel
-  to the host's prompt. `sudo` and `doas` turn echo off before they read, so the password doesn't
-  appear in the output. Text that only looks like a prompt gets no password, because echo is on.
+  to the host. It is typed there only while `sudo` or `doas` waits for it with echo off, so it
+  doesn't appear in the output. A Linux host that hides other users' processes (`hidepid`) hides
+  `sudo` too, and stops with `needs password`.
+
+### Run only what you trust
+
+A playbook, a script, or a command runs with your rights on every target. Don't run one that you
+don't trust, and don't let one call a utility that you don't trust. `--sudo` raises the stakes:
+
+- **The rest of the playbook can become root.** After `sudo` accepts the password, it doesn't ask
+  again for some minutes, whichever command in the playbook calls it.
+- **A program can pose as `sudo`.** `playbash` knows `sudo` and `doas` by name, so another program
+  of that name on the host gets the password.
+- **Every host gets the same password.** A host that someone else controls learns the password of
+  your other hosts.
 
 ### Sudo for put and get
 

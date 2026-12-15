@@ -138,5 +138,8 @@ playbook that runs longer can prompt again, and `--sudo` answers that prompt too
 `sudo` or `doas` prompt of each host. The same password goes to every host. A wrong password stops
 its host with `wrong password`.
 
+Don't use `--sudo` with a playbook or a utility that you don't trust; see
+[Run only what you trust](./Usage#run-only-what-you-trust).
+
 For more information about `--sudo`, including `put` and `get` on root-owned files, see
 [Usage](./Usage#sudo-support).

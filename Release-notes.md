@@ -4,8 +4,12 @@
 
 **Upgrade if you use `--sudo`.** Through 4.1.0, a line of a host's output that only looked like a
 password prompt got the password typed, and the password could show on your screen and in the run's
-log. The password now goes only to a program that hides what you type. To list the logs that hold
-it, run the following command, type the password, and press Enter:
+log. Another program that asked for a password, such as `docker login`, got it too. The password now
+goes only to `sudo` and `doas` while they wait for it, and another program's password prompt stops
+the host with `needs password`. For more information, see [Sudo support](./Usage#sudo-support).
+
+To list the logs that hold the password, run the following command, type the password, and press
+Enter:
 
 ```bash
 IFS= read -rs p && printf '%s\n' "$p" | grep -rlFf - ~/.cache/playbash/runs
@@ -19,8 +23,9 @@ If it lists any, delete those logs and change the password.
   started and that the update waits. 4.1.0 stopped the Mac with `needs sudo`, and its other package
   managers waited too. For more information, see
   [macOS updates that restart the Mac](./Passwordless-sudo-and-doas#macos-updates-that-restart-the-mac).
-- **`--sudo` answers every prompt.** 4.1.0 answered the first one and took the second for a wrong
-  password. A password with letters outside ASCII works, and Ctrl-C at the prompt ends `playbash`.
+- **`--sudo` answers every `sudo` and `doas` prompt.** 4.1.0 answered the first one and took the
+  second for a wrong password. A password with letters outside ASCII works, and Ctrl-C at the prompt
+  ends `playbash`.
 - **Failures that say why.** A failed section shows the last two lines that it printed. A section
   inside another goes by its full name, such as `docker/media`, and the outer one is left out. A
   failed host prints the command that opens its log. For more information, see
