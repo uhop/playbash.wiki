@@ -328,8 +328,8 @@ playbash doctor
 On this machine, it checks:
 
 - `~/.ssh/config` exists, with `ControlMaster`, `ControlPersist`, and `ControlPath` as `ssh -G`
-  resolves them.
-- A private key exists in `~/.ssh`, and `ssh-agent` holds at least one key.
+  resolves them. SSH works without them, so each is a warning.
+- `ssh-agent` holds at least one key, or a warning.
 - The inventory is present and valid.
 - Your playbooks in `~/.local/bin/playbash-*` are executable, and which bundled ones run.
 - The package's helper files are in place.
@@ -339,10 +339,10 @@ On this machine, it checks:
 
 For each host the inventory lists, in parallel, it checks:
 
-- Reach, with `ssh -o BatchMode=yes -o ConnectTimeout=5 HOST true`. A failure is classified (`auth`,
-  `timeout`, `refused`, `unknown host`, `host key`) with a hint for each.
-- A short host name (no `.` or `:`) without a `Host` entry in `~/.ssh/config` gets a warning.
-- `zstd` on the host.
+- Reach, over SSH with `BatchMode=yes` and a five-second limit to connect. A failure names its
+  reason, such as `auth denied`, `timeout`, `refused`, `unknown host`, or `host key`, with a hint.
+- `python3`, which every run needs. A host where it is missing or doesn't run fails the check.
+- `zstd`, which compresses transfers. Without it, the host gets a warning.
 - The host's local additions.
 
 It ends with a count of the checks that passed, warned, and failed, and exits 1 if any failed.
