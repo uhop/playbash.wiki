@@ -1,5 +1,54 @@
 # Release notes
 
+## 4.2.0 (2026-12-15)
+
+**Upgrade if you use `--sudo`.** Through 4.1.0, a line of a host's output that only looked like a
+password prompt got the password typed, and the password could show on your screen and in the run's
+log. The password now goes only to a program that hides what you type. To list the logs that hold
+it, run the following command, type the password, and press Enter:
+
+```bash
+IFS= read -rs p && printf '%s\n' "$p" | grep -rlFf - ~/.cache/playbash/runs
+```
+
+If it lists any, delete those logs and change the password.
+
+- **A Mac goes on past a macOS update.** The `softwareupdate` step, which `daily` and `weekly` run,
+  installs the updates that need no restart. An update that restarts the Mac needs your password, so
+  the step asks macOS to download it in the background, and the summary says whether the download
+  started and that the update waits. 4.1.0 stopped the Mac with `needs sudo`, and its other package
+  managers waited too. For more information, see
+  [macOS updates that restart the Mac](./Passwordless-sudo-and-doas#macos-updates-that-restart-the-mac).
+- **`--sudo` answers every prompt.** 4.1.0 answered the first one and took the second for a wrong
+  password. A password with letters outside ASCII works, and Ctrl-C at the prompt ends `playbash`.
+- **Failures that say why.** A failed section shows the last two lines that it printed. A section
+  inside another goes by its full name, such as `docker/media`, and the outer one is left out. A
+  failed host prints the command that opens its log. For more information, see
+  [The helper](./Playbooks#the-helper).
+- **`@self` works like any other host.** Its playbook gets a terminal, so colors, `--sudo`, and a
+  Ctrl-C for one section work. It now needs `python3` on this machine, and a command that reads
+  standard input waits for it, where 4.1.0 gave it none.
+- **A reader that quits doesn't stop a run.** With `| head`, 4.1.0 cancelled a run on one host. The
+  run now goes on, its log has the rest of the output, and Ctrl-C cancels it.
+- **`playbash doctor` checks `python3`** on every host, since every run needs it. It no longer fails
+  when your SSH key has a name of its own or `~/.ssh/config` is missing, and no longer asks for a
+  `Host` entry for each host.
+- **A terminal of your size, in UTF-8.** A playbook's terminal is as large as yours, and `ls` prints
+  a name such as `résumé.txt` whole.
+- **Breaking: events have no `ts` field**, and the helpers ignore a `--data` option. `playbash`
+  itself read neither. A tool of yours that reads `$PLAYBASH_REPORT` must do without them.
+
+Fixed:
+
+- On a Linux host, a playbook that printed nothing ran on after its SSH connection dropped.
+- A cancelled `@self` run left a playbook that ignored `SIGTERM` running.
+- With `--sudo`, a playbook that ended as it got the password could end the run for every host.
+- `playbash doctor` printed an SSH error that it didn't know with its terminal escapes.
+
+Internal: one path runs a playbook on one host, on several, and on `@self`; support for a wrapper
+older than the runner is gone; and `playbash log --stats` and `--prune` no longer count logs from
+before the package, which lie directly in `~/.cache/playbash/runs`.
+
 ## 4.1.0 (2026-12-13)
 
 **Upgrade if you use `get`.** In 4.0.0, `playbash get` of a file that the host didn't have emptied
