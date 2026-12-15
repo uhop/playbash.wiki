@@ -31,7 +31,9 @@ On a Mac with Apple silicon, you can also install it over SSH, with
 `sudo softwareupdate -i LABEL --user NAME --stdinpass -R`. Replace `LABEL` with the label that
 `softwareupdate -l` prints, and `NAME` with an account that owns the startup disk. The command reads
 that account's password from stdin, rejects a wrong one only after it downloads the update, and
-restarts the Mac. If FileVault is on, the Mac can wait at startup until someone unlocks it.
+restarts the Mac. If FileVault is on, that restart can get past it without anyone at the Mac, as it
+did in an update from macOS 27.2.1 to 27.3. Otherwise, the Mac waits at startup until someone
+unlocks it.
 
 ## Why each rule names its arguments
 
