@@ -23,9 +23,13 @@ With `-y`, as the bundled playbooks run them, these are the commands that need r
 | snap              | `snap refresh`                       |                                         |
 
 Homebrew, the Mac App Store (`mas`), Flatpak, and macOS software updates (`softwareupdate`) run as
-you, so no rule covers them. Most macOS updates install without a password, but some, usually
-updates to macOS itself, ask for one. `playbash` then stops that host with `needs sudo`, which tells
-you such an update is waiting; install it at the Mac.
+you, so no rule covers them.
+
+## macOS updates that restart the Mac
+
+An update that restarts the Mac, usually macOS itself, needs your password to install, and no rule
+changes that. `playbash` reports that the update waits and goes on with the run. Install it at the
+Mac.
 
 On a Mac with Apple silicon, you can also install it over SSH, with
 `sudo softwareupdate -i LABEL --user NAME --stdinpass -R`. Replace `LABEL` with the label that

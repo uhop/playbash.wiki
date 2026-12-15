@@ -44,10 +44,18 @@
       "title": "Passwordless sudo and doas",
       "heading": "The command lines",
       "anchor": "the-command-lines",
-      "text": "A step in playbash-pkg.sh that needs root runs through sudo, and the command lines never change. With -y, as the bundled playbooks run them, these are the commands that need root: Package manager Upgrade (daily, weekly) Clean (clean) ----------------- ------------------------------------ --------------------------------------- apt (Debian) apt update, apt upgrade -y apt autoremove -y, apt autoclean -y dnf (Fedora) dnf upgrade -y dnf autoremove -y, dnf clean all zypper (openSUSE) zypper refresh, zypper update -y pacman (Arch) pacman -Syu --noconfirm apk (Alpine) apk update, apk upgrade snap snap refresh Homebrew, the Mac App Store (mas), Flatpak, and macOS software updates (softwareupdate) run as you, so no rule covers them. Most macOS updates install without a password, but some, usually updates to macOS itself, ask for one. playbash then stops that host with needs sudo, which tells you such an update is waiting; install it at the Mac. On a Mac with Apple silicon, you can also install it over SSH, with sudo softwareupdate -i LABEL --user NAME --stdinpass -R. Replace LABEL with the label that softwareupdate -l prints, and NAME with an account that owns the startup disk. The command reads that account's password from stdin, rejects a wrong one only after it downloads the update, and restarts the Mac. If FileVault is on, that restart can get past it without anyone at the Mac, as it did in an update from macOS 27.2.1 to 27.3. Otherwise, the Mac waits at startup until someone unlocks it."
+      "text": "A step in playbash-pkg.sh that needs root runs through sudo, and the command lines never change. With -y, as the bundled playbooks run them, these are the commands that need root: Package manager Upgrade (daily, weekly) Clean (clean) ----------------- ------------------------------------ --------------------------------------- apt (Debian) apt update, apt upgrade -y apt autoremove -y, apt autoclean -y dnf (Fedora) dnf upgrade -y dnf autoremove -y, dnf clean all zypper (openSUSE) zypper refresh, zypper update -y pacman (Arch) pacman -Syu --noconfirm apk (Alpine) apk update, apk upgrade snap snap refresh Homebrew, the Mac App Store (mas), Flatpak, and macOS software updates (softwareupdate) run as you, so no rule covers them."
     },
     {
       "id": 5,
+      "page": "Passwordless-sudo-and-doas",
+      "title": "Passwordless sudo and doas",
+      "heading": "macOS updates that restart the Mac",
+      "anchor": "macos-updates-that-restart-the-mac",
+      "text": "An update that restarts the Mac, usually macOS itself, needs your password to install, and no rule changes that. playbash reports that the update waits and goes on with the run. Install it at the Mac. On a Mac with Apple silicon, you can also install it over SSH, with sudo softwareupdate -i LABEL --user NAME --stdinpass -R. Replace LABEL with the label that softwareupdate -l prints, and NAME with an account that owns the startup disk. The command reads that account's password from stdin, rejects a wrong one only after it downloads the update, and restarts the Mac. If FileVault is on, that restart can get past it without anyone at the Mac, as it did in an update from macOS 27.2.1 to 27.3. Otherwise, the Mac waits at startup until someone unlocks it."
+    },
+    {
+      "id": 6,
       "page": "Passwordless-sudo-and-doas",
       "title": "Passwordless sudo and doas",
       "heading": "Why each rule names its arguments",
@@ -55,7 +63,7 @@
       "text": "A rule that allows a command with any arguments allows a root shell. Package managers take options, configuration files, and pagers that run other programs. The following command lines, each from GTFOBins, open a shell as root: apt-get update -o APT::Update::Pre-Invoke::=/bin/sh, through an option. apt-get with -c and a crafted configuration file, through the file. apt-get changelog apt, through its pager. dnf install of a crafted local package, through its install script (GTFOBins). A rule with arguments allows only those arguments, in that order. So write one rule for each command line in the table, exactly as written there; apt upgrade -y and apt -y upgrade are two rules. A passwordless upgrade still runs each package's install scripts as root, so it trusts the configured repositories exactly as an upgrade you type does."
     },
     {
-      "id": 6,
+      "id": 7,
       "page": "Passwordless-sudo-and-doas",
       "title": "Passwordless sudo and doas",
       "heading": "sudo",
@@ -63,7 +71,7 @@
       "text": "Put the rules in a drop-in file of their own, /etc/sudoers.d/playbash. A rule names the command by its absolute path (command -v apt prints it), and grants it to the group that may use sudo: %sudo on Debian and Ubuntu, %wheel on Fedora, and %admin on macOS. To add the rules on a Debian or Ubuntu target, follow these steps: Write the rules to a temporary file: cat > /tmp/playbash-sudoers <<'EOF' %sudo ALL=(root) NOPASSWD: /usr/bin/apt update %sudo ALL=(root) NOPASSWD: /usr/bin/apt upgrade -y %sudo ALL=(root) NOPASSWD: /usr/bin/apt autoremove -y %sudo ALL=(root) NOPASSWD: /usr/bin/apt autoclean -y %sudo ALL=(root) NOPASSWD: /usr/bin/snap refresh EOF Check the file's syntax. A sudoers file that doesn't parse can lock you out of sudo, so check it before installing it: sudo visudo -cf /tmp/playbash-sudoers Install it, owned by root with mode 0440, since sudo ignores a drop-in with other permissions. On macOS, the group is wheel (-g wheel): sudo install -m 0440 -o root -g root /tmp/playbash-sudoers /etc/sudoers.d/playbash Confirm that the rules apply: sudo -l lists them. sudo skips a file in /etc/sudoers.d whose name contains a period or ends with , so keep the name plain. On Fedora, use %wheel and the dnf lines from the table."
     },
     {
-      "id": 7,
+      "id": 8,
       "page": "Passwordless-sudo-and-doas",
       "title": "Passwordless sudo and doas",
       "heading": "doas",
@@ -71,7 +79,7 @@
       "text": "The steps always call sudo. On a host that uses doas, make sudo run it in one of two ways: Install a sudo command that calls doas, such as Alpine's doas-sudo-shim package. Every playbook then works unchanged, the bundled ones included. Set an alias in your own playbook, before the line that sources playbash-pkg.sh: shopt -s expandaliases alias sudo=doas source \"$PLAYBASHLIBS/playbash-pkg.sh\" doas reads its rules from /etc/doas.conf, one line for each command line, with args naming the arguments exactly. A rule grants them to the group that may use doas: :wheel in this example, or :sudo on Debian and Ubuntu: permit nopass :wheel as root cmd /usr/bin/apt args update permit nopass :wheel as root cmd /usr/bin/apt args upgrade -y permit nopass :wheel as root cmd /usr/bin/apt args autoremove -y permit nopass :wheel as root cmd /usr/bin/apt args autoclean -y permit nopass :wheel as root cmd /usr/bin/snap args refresh doas applies the last rule that matches, so put these after any broader permit line. To check a rule, give doas -C the file and a command line; it prints permit nopass when the rule matches: doas -C /etc/doas.conf /usr/bin/apt update The persist keyword caches a password for five minutes, with no setting to make it longer. A playbook that runs longer can prompt again, and --sudo answers that prompt too."
     },
     {
-      "id": 8,
+      "id": 9,
       "page": "Passwordless-sudo-and-doas",
       "title": "Passwordless sudo and doas",
       "heading": "Without rules: --sudo",
@@ -79,7 +87,7 @@
       "text": "playbash run all daily --sudo asks for your password once, before the run, and types it at every sudo or doas prompt of each host. The same password goes to every host. A wrong password stops its host with wrong password. For more information about --sudo, including put and get on root-owned files, see Usage."
     },
     {
-      "id": 9,
+      "id": 10,
       "page": "Playbooks",
       "title": "Playbooks",
       "heading": "Playbooks",
@@ -87,7 +95,7 @@
       "text": "A playbook is a bash script. playbash run TARGETS NAME runs the playbook named NAME on each target, and a run's sections and events become the summary at the end."
     },
     {
-      "id": 10,
+      "id": 11,
       "page": "Playbooks",
       "title": "Playbooks",
       "heading": "Where a name finds its playbook",
@@ -95,7 +103,7 @@
       "text": "For playbash run all daily, each target looks for its own /.local/bin/playbash-daily first. A target without one gets this machine's copy pushed, from the first of these places that has it: Your /.local/bin/playbash-daily. The bundled examples/daily the package ships. playbash list prints every name this machine can push and marks a bundled one (bundled). A run on @self takes the same order on this machine. A playbook argument that contains / is a path instead: a script, or a folder whose executable main.sh is the entry point. A path is always pushed. For more information, see Usage."
     },
     {
-      "id": 11,
+      "id": 12,
       "page": "Playbooks",
       "title": "Playbooks",
       "heading": "Write one",
@@ -103,7 +111,7 @@
       "text": "This playbook backs up a folder, prunes old logs, and reports a reboot when the kernel changed: #!/usr/bin/env bash set -euCo pipefail source \"${PLAYBASHLIBS:-$HOME/.cache/playbash-staging}/playbash.sh\" playbashsection backup rsync -a /srv/data/ /backup/data/ playbashsection prune find /backup/logs -mtime +30 -delete if [ -e /var/run/reboot-required ]; then playbashreboot \"kernel updated\" fi playbashsectionreport Save it as /.local/bin/playbash-backup, make it executable, and run it: chmod +x /.local/bin/playbash-backup playbash run all backup"
     },
     {
-      "id": 12,
+      "id": 13,
       "page": "Playbooks",
       "title": "Playbooks",
       "heading": "What a playbook gets",
@@ -111,7 +119,7 @@
       "text": "Under playbash, a playbook runs in a terminal of the same size as yours, or 80 columns by 24 rows when your output goes to a file or a pipe. Its messages are in English, and dates, numbers, and sort order follow the C locale on every host, in UTF-8. Run by hand, it uses your own settings."
     },
     {
-      "id": 13,
+      "id": 14,
       "page": "Playbooks",
       "title": "Playbooks",
       "heading": "The helper",
@@ -119,7 +127,7 @@
       "text": "Every run stages the helper, playbash.sh, in /.cache/playbash-staging on its host, and sets PLAYBASHLIBS to that folder. A playbook sources it from there, with the same folder as the default, so the script also runs by hand on any host that playbash has reached once. Run by hand, with no PLAYBASHREPORT set, the helper prints its events to stderr. A script that playbash doesn't run, such as a cron job or a maintenance command, sources the helper from the installed package, whose folder playbash --libs prints: source \"$(playbash --libs)/playbash.sh\" source \"$(playbash --libs)/playbash-pkg.sh\" The helper runs under bash 3.2, so a playbook that uses only it runs on a Mac's /bin/bash."
     },
     {
-      "id": 14,
+      "id": 15,
       "page": "Playbooks",
       "title": "Playbooks",
       "heading": "Sections",
@@ -127,7 +135,7 @@
       "text": "playbashsection NAME COMMAND [ARGS...] prints NAME as a heading, then runs COMMAND, a function or a program, in a subshell with set -e on. A failure is recorded under NAME, and the playbook goes on to the next line. playbashsectionreport returns 1 when any section failed. Make it the playbook's last command, so the run's status says whether every section passed. Run by hand, it also lists the failed ones. playbashsectionreset forgets the failures recorded so far. The heading follows a blank line. It is bold cyan when the playbook's output is a terminal, as on every host and in a run by hand, and plain in a pipe. To turn the color off in a run by hand, set NOCOLOR or PLAYBASHNOCOLOR to any value. A section can run a script that has sections of its own. Each inner section goes by its full name, OUTER/NAME, in its heading and in the summary. This playbook runs two scripts: playbashsection docker update-stacks playbashsection updates update-packages playbashsectionreport When update-stacks runs a section for each Docker stack, and update-packages one for each package manager, the summary of a run where three of them failed says which and of what kind: ✗ web1 daily exit 1 in 74.8s ⚠ docker/media · failed (exit 1) … toomanyrequests: retry-after: 12.338µs, allowed: 44000/minute ⚠ docker/monitor · failed (exit 1) … Error response from daemon: Get \"https://lscr.io/v2/\": net/http: TLS handshake timeout ⚠ updates/apt · failed (exit 100) … Error: Failed to fetch http://archive.ubuntu.com/ubuntu/dists/resolute/InRelease … Error: Some index files failed to download. ↳ playbash log web1 daily /home/me/.cache/playbash/runs/web1/daily/2026-12-14T17-00-27-281Z.log The … lines are the last two that the section printed, which usually say why it failed. End update-stacks and update-packages with playbashsectionreport too. The summary then leaves out docker and updates, which failed only because a section inside them did. A single Ctrl-C at the runner interrupts the section running on the host on screen, and the playbook goes on. Run by hand, one Ctrl-C ends the running section, and a second within 2 seconds ends the playbook."
     },
     {
-      "id": 15,
+      "id": 16,
       "page": "Playbooks",
       "title": "Playbooks",
       "heading": "Events",
@@ -135,7 +143,7 @@
       "text": "Events reach the summary at the end of the run: playbashinfo MESSAGE [--target WHAT] is a progress note that playbash debug shows. playbashwarn MESSAGE [--target WHAT] is something to know. playbasherror MESSAGE [--target WHAT] is an error the playbook recorded and went past. playbashaction KIND MESSAGE [--target WHAT] is something to do after the run, such as restarting a service. playbashreboot MESSAGE is the action reboot. playbashstep NAME labels the events that follow; playbashsection sets it. What several hosts share appears in the summary as one line: an action of the same kind, such as ⏵ reboot · 3 hosts, or the same warning."
     },
     {
-      "id": 16,
+      "id": 17,
       "page": "Playbooks",
       "title": "Playbooks",
       "heading": "Host-local additions",
@@ -143,15 +151,15 @@
       "text": "One host can add steps to a playbook that every host shares. When a playbook calls playbashlocal, it sources /.config/playbash/local/NAME.sh if this host has one, where NAME is the playbook's name: daily.sh for playbash-daily. on web1 only: /.config/playbash/local/daily.sh playbashsection reports make-reports --daily To copy it there, use put: playbash put web1 ./daily.sh /.config/playbash/local/daily.sh The file is a fragment that the playbook sources. It isn't executable and isn't on PATH. Its sections appear in the summary like any other. A file that doesn't parse is skipped with an error, and a failure inside it fails the run; neither stops the rest of the playbook. A folder playbook (main.sh) passes its name: playbashlocal weekly. playbash doctor lists each host's additions and flags one that doesn't parse."
     },
     {
-      "id": 17,
+      "id": 18,
       "page": "Playbooks",
       "title": "Playbooks",
       "heading": "Package-manager steps",
       "anchor": "package-manager-steps",
-      "text": "playbash-pkg.sh, staged beside the helper, holds the steps the bundled playbooks are built from. Source it after the helper: source \"$PLAYBASHLIBS/playbash-pkg.sh\" for manager in $(playbashpkgmanagers upgrade); do playbashsection \"$manager\" playbashpkgupgrade \"$manager\" -y done playbashpkgrebootcheck playbashpkgmanagers upgrade prints the package managers installed here, in the order a run takes them: apt, dnf, zypper, pacman, apk, softwareupdate (macOS), Homebrew, mas, Flatpak, and Snap. playbashpkgmanagers clean prints the ones with a clean step: apt, dnf, Homebrew, and Flatpak. playbashpkgupgrade MANAGER [-y] refreshes the manager's metadata and upgrades what it installed. playbashpkgclean MANAGER [-y] removes unused dependencies and cached downloads. playbashpkgrebootcheck reports a reboot that installed updates wait for: /var/run/reboot-required on Debian, or needs-restarting -r on Fedora. -y answers the manager's prompts. softwareupdate runs as you, and some macOS updates, usually macOS itself, ask for a password; that host then stops with needs sudo. Each step prints its command line in the heading's color, then runs it, through sudo where it needs root. The command lines never change, so a passwordless rule can name each one; for the list, the rules, and hosts that use doas, see Passwordless sudo and doas."
+      "text": "playbash-pkg.sh, staged beside the helper, holds the steps the bundled playbooks are built from. Source it after the helper: source \"$PLAYBASHLIBS/playbash-pkg.sh\" for manager in $(playbashpkgmanagers upgrade); do playbashsection \"$manager\" playbashpkgupgrade \"$manager\" -y done playbashpkgrebootcheck playbashpkgmanagers upgrade prints the package managers installed here, in the order a run takes them: apt, dnf, zypper, pacman, apk, softwareupdate (macOS), Homebrew, mas, Flatpak, and Snap. playbashpkgmanagers clean prints the ones with a clean step: apt, dnf, Homebrew, and Flatpak. playbashpkgupgrade MANAGER [-y] refreshes the manager's metadata and upgrades what it installed. playbashpkgclean MANAGER [-y] removes unused dependencies and cached downloads. playbashpkgrebootcheck reports a reboot that installed updates wait for: /var/run/reboot-required on Debian, or needs-restarting -r on Fedora. -y answers the manager's prompts. Each step prints its command line in the heading's color, then runs it, through sudo where it needs root. Those command lines never change, so a passwordless rule can name each one; for the list, the rules, and hosts that use doas, see Passwordless sudo and doas. On a Mac, softwareupdate runs as you and installs the updates that need no restart. An update that restarts the Mac, usually macOS itself, needs your password, so the step only prepares the way: The first run that finds the update starts its download in the background and reports it, as in macOS 27.4 started downloading in the background. The run goes on to the next package manager. Later runs report macOS 27.4 is still downloading or macOS 27.4 waits to be installed. If macOS refuses the download, or the download stops, the summary shows a warning with the reason. When several such updates wait, the step reports each one and downloads none. To install one, see macOS updates that restart the Mac."
     },
     {
-      "id": 18,
+      "id": 19,
       "page": "Playbooks",
       "title": "Playbooks",
       "heading": "Bundled examples",
@@ -159,7 +167,7 @@
       "text": "Playbook What it does -------- ------------------------------------------------------------------------------------ daily Upgrades with every package manager installed, then reports a pending reboot weekly Runs daily's upgrades, then reports firmware updates where fwupdmgr is installed clean Removes unused dependencies and cached downloads with every package manager hello Prints one line and a few sample events sample Shows the live view with a progress bar and a few events Each manager runs in a section of its own, so one that fails leaves the others running, and each of daily, weekly, and clean calls playbashlocal. weekly reports firmware updates and applies none, since a firmware update can ask to restart the machine. To change one, copy it to /.local/bin under its playbook name and edit the copy; it wins over the bundled one: cp \"$(playbash --libs)/../examples/weekly\" /.local/bin/playbash-weekly"
     },
     {
-      "id": 19,
+      "id": 20,
       "page": "Release-notes",
       "title": "Release notes",
       "heading": "Release notes",
@@ -167,7 +175,7 @@
       "text": "Release notes"
     },
     {
-      "id": 20,
+      "id": 21,
       "page": "Release-notes",
       "title": "Release notes",
       "heading": "4.1.0 (2026-12-13)",
@@ -175,7 +183,7 @@
       "text": "Upgrade if you use get. In 4.0.0, playbash get of a file that the host didn't have emptied the local file of that name and reported success. It happened on hosts with zstd. Breaking: the summary goes to standard output, with the rest of the run. Standard error holds only the errors of playbash itself. A script that read the summary from standard error must read standard output. With --report, standard output holds the report, and the summary stays on standard error. Breaking: the package-manager steps always call sudo. 4.0.0 called doas where it found /etc/doas.conf. A host that has doas without sudo needs a sudo command that runs doas, or an alias; see the sudo and doas guide. Silence doesn't stop a playbook. 4.0.0 stopped a host that printed nothing for 90 seconds, which ended quiet commands such as a long rsync. The live view marks a quiet host instead (· quiet 95s), and PLAYBASHSTDINWATCHTIMEOUT sets a limit for unattended runs. Section headings. playbashsection prints its name before the command runs, and the package steps print their command lines in the same color. Output you can keep. In a file or a pipe, a run prints plain text, whole, however slow the reader is. 4.0.0 left color codes in it and dropped what a slow reader hadn't taken. On one host, a reader that quits, as head does, cancels the run. For more information, see Keep a run's output. Safer copies. A file replaces the old one only once it has arrived whole, get keeps its permissions as put does, and files of 2 GiB and larger work. put refuses to replace a folder with a file; 4.0.0 saved the file in the folder under a hidden temporary name. For more information, see What a copy keeps and replaces. Clearer summaries. A warning that several hosts share shows its text, different warnings stay apart, and an error names its target. Fixed: A warning or an error with a color code in its text was lost. put of a folder stopped responding when tar reported many errors. A host that refused a large put ended the run for every host. A run that failed could exit with status 0. One failed connection turned off compression for that host until the next playbash doctor."
     },
     {
-      "id": 21,
+      "id": 22,
       "page": "Release-notes",
       "title": "Release notes",
       "heading": "4.0.0 (2026-12-10)",
@@ -183,7 +191,7 @@
       "text": "The first release as a package of its own. playbash moved out of the dotfiles into its own repository, with its history, and installs from npm (npm install -g playbash). The installed package finds its remote side beside itself. No installs on targets. Every run stages the PTY wrapper, the helper, and the package-manager steps in /.cache/playbash-staging on its host, after one SHA-256 check (0.32 to 0.40 s a host on the maintainer's machines), so a target needs only SSH, bash, and Python 3, and runs the wrapper that matches the runner. Staged files are written through a temporary file and a rename. An @self run stages the same files on this machine. Bundled playbooks. daily, weekly, and clean upgrade and clean with every package manager a host has: apt, dnf, zypper, pacman, apk, Homebrew, the Mac App Store, Flatpak, Snap, and macOS software updates. weekly also reports firmware updates. They are built on the new package-manager steps (playbash-pkg.sh: playbashpkgmanagers, playbashpkgupgrade, playbashpkgclean, playbashpkgrebootcheck), whose root command lines are fixed, so passwordless rules can name them; the sudo and doas guide lists them. A name finds a playbook in three places: the target's own /.local/bin/playbash-NAME, then yours, then the bundled example. playbash list, tab completion, and playbash doctor show the bundled ones. playbash --libs prints the installed package's folder of playbash.sh and playbash-pkg.sh, for a script that playbash doesn't run. The helper runs under bash 3.2, the bash a Mac ships as /bin/bash. Until this release, a declare -g stopped every playbook with sections there. Breaking: inventory names hold only letters, digits, ., , and -, and start with a letter, a digit, or . An inventory with another name fails to load and names the entry. Breaking: the helper's default path is /.cache/playbash-staging, where /.local/libs was. The runner sets PLAYBASHLIBS on every run, so a playbook that sources ${PLAYBASHLIBS:-…}/playbash.sh keeps working under playbash. Documentation: this wiki, with Usage, Playbooks, and the sudo and doas guide; a security policy and contribution guide in the repository. Internal: Node.js 22.15 or later, the version whose built-in zstd the transfers use, with the fallback for older versions removed; the test suite runs on Linux and macOS, under Apple's bash 3.2, and against a host whose login shell is zsh."
     },
     {
-      "id": 22,
+      "id": 23,
       "page": "Release-notes",
       "title": "Release notes",
       "heading": "Earlier releases",
@@ -191,7 +199,7 @@
       "text": "Versions 1.0.0 through 3.9.2 shipped inside the maintainer's dotfiles, without release notes of their own. Their history is this repository's git log, which came over with the code, and the version list in the design notes."
     },
     {
-      "id": 23,
+      "id": 24,
       "page": "Usage",
       "title": "Usage",
       "heading": "Usage",
@@ -199,7 +207,7 @@
       "text": "playbash runs bash playbooks across one or many hosts in parallel, collects the events each playbook reports, and prints one summary at the end. This page covers every command and option. For writing playbooks, see Playbooks."
     },
     {
-      "id": 24,
+      "id": 25,
       "page": "Usage",
       "title": "Usage",
       "heading": "Quick start",
@@ -207,7 +215,7 @@
       "text": "The following commands show the common forms: playbash list # playbooks this machine can run playbash hosts # the inventory's hosts and groups playbash run web1 daily # one host playbash run web1,web2,db1 daily # a list of hosts playbash run linux daily # a group from the inventory playbash run all,-web2 daily # all without web2 playbash run all,@self daily # all and this machine, which runs locally playbash run @self daily --report # this machine, with a plain-text report playbash exec all -- uname -a # one command on every host playbash push db1 ./setup.sh # upload a script and run it playbash put all ./config.json /etc/app/config.json # copy a file to every host playbash get all /etc/hostname /tmp/hostname-{host}.txt # copy a file from every host"
     },
     {
-      "id": 25,
+      "id": 26,
       "page": "Usage",
       "title": "Usage",
       "heading": "Commands",
@@ -215,7 +223,7 @@
       "text": "Every command takes its targets first: a comma-separated list of hosts and groups from the inventory, -name to remove one, and @self for this machine. Command What it does ----------------------------------------------- ------------------------------------------------------------------------------- playbash run TARGETS PLAYBOOK Run a playbook by name, or a script or a folder by path playbash push TARGETS SCRIPTPATH Upload a script or a folder and run it playbash debug TARGETS PLAYBOOK Run with the live view off and every event, info too, in the summary playbash exec TARGETS [--] COMMAND... Run one command through the same pipeline, with no playbook playbash put TARGETS LOCALPATH [REMOTEPATH] Copy a file or a folder to the targets playbash get TARGETS REMOTEPATH [LOCALPATH] Copy a file or a folder from the targets playbash list List the playbooks this machine can run; bundled ones are marked playbash hosts List the hosts with their addresses, then the groups playbash log [HOST] [PLAYBOOK] Show the latest log of a run, with terminal escapes removed playbash log [HOST] [PLAYBOOK] --stats Count the logs and their sizes, by host or by playbook playbash log [HOST] [PLAYBOOK] --prune AGE Delete logs older than AGE; a dry run unless --apply is given playbash doctor Check this machine's setup and every host's reach playbash --libs Print the folder of the installed package's playbash.sh and playbash-pkg.sh"
     },
     {
-      "id": 26,
+      "id": 27,
       "page": "Usage",
       "title": "Usage",
       "heading": "Options",
@@ -223,7 +231,7 @@
       "text": "Option Meaning ------------------- ------------------------------------------------------------------------------------------- -n, --lines N Lines of live output (5 by default for run, push, and debug; 0 for exec) -p, --parallel N Hosts at a time (0 by default, which means all) --sudo Ask for a password once and type it into each host's prompt (Sudo support) --report Print a plain-text summary of the actionable events on stdout (run, push) -N, --no-precheck Skip the reach check before the run --stats Show log counts and sizes (log) --by-command Break the stats down by playbook within each host (log) --prune AGE Delete logs older than AGE, such as 2w, 7d, or 24h (log) --apply Delete for real with --prune --verbose List each file in a --prune dry run Exit status: a single-host run exits with the host's status; a run on several hosts exits 1 when any host failed, else 0; a run cancelled with Ctrl-C exits 130."
     },
     {
-      "id": 27,
+      "id": 28,
       "page": "Usage",
       "title": "Usage",
       "heading": "Path templates",
@@ -231,7 +239,7 @@
       "text": "put, get, and push expand {host} in a path for each target: playbash get all /etc/hostname /tmp/hostname-{host}.txt playbash put all /tmp/hostname-{host}.txt /etc/hostname playbash push all /tmp/{host}/setup.sh # skips a host without its file A get from several hosts needs {host} in the local path, so that one host's file doesn't overwrite another's. The default local path is the file's name for one target, and {host}-NAME for several."
     },
     {
-      "id": 28,
+      "id": 29,
       "page": "Usage",
       "title": "Usage",
       "heading": "What a copy keeps and replaces",
@@ -239,7 +247,7 @@
       "text": "A file keeps its permissions in both directions, so a private key stays private. get leaves a setuid, setgid, or sticky bit behind. A file is replaced only by a whole one. It arrives under a temporary name, and a copy that fails or that you cancel leaves the old file as it was. A file never replaces a folder. To put a file in a folder, end the path with /: playbash put web1 ./nginx.conf /etc/nginx/. A folder is merged into the one that is there. If some of its files can't be read, the copy fails and names them, and the other files are copied."
     },
     {
-      "id": 29,
+      "id": 30,
       "page": "Usage",
       "title": "Usage",
       "heading": "Custom playbook paths",
@@ -247,7 +255,7 @@
       "text": "A playbook argument to run or debug that contains / is a path to a script, which is always pushed and needs no playbash- prefix: playbash run db1 ./check-disk.sh # pushed, with a notice playbash push db1 ./check-disk.sh # the same, explicitly On @self, a path runs in place."
     },
     {
-      "id": 30,
+      "id": 31,
       "page": "Usage",
       "title": "Usage",
       "heading": "Folder playbooks",
@@ -255,7 +263,7 @@
       "text": "A path can also name a folder, for a playbook that ships helpers of its own. The whole folder is uploaded as one bundle: playbash run db1 ./reports/disk/ The folder needs an executable main.sh. playbash checks it before any SSH work and names the chmod +x command when the bit is missing. The tree is extracted into /.cache/playbash-staging/FOLDER/ on the host, beside the helper. main.sh finds its siblings through SCRIPTDIR=$(cd \"$(dirname \"$0\")\" && pwd), since the wrapper runs it by its absolute path. It sources the helper as a single-file playbook does: source \"${PLAYBASHLIBS:-$HOME/.cache/playbash-staging}/playbash.sh\". A path with {host}, such as ./reports/{host}/, pushes each host its own folder. A pushed playbook can call only what the host has: a script it runs that the host lacks fails there. The following layout is a folder playbook: reports/disk/ ├── main.sh # entry point, executable; sources playbash.sh and helper.sh └── helper.sh # a helper main.sh sources"
     },
     {
-      "id": 31,
+      "id": 32,
       "page": "Usage",
       "title": "Usage",
       "heading": "Inventory",
@@ -263,7 +271,7 @@
       "text": "/.config/playbash/inventory.json names everything playbash may reach. A name the inventory doesn't list is refused before anything connects, so a server you reach with plain ssh stays out unless you add it. The file maps your network, so keep it out of public repositories; to copy it to your other machines, use put: playbash put all /.config/playbash/inventory.json /.config/playbash/inventory.json The following inventory has three groups and two hosts with addresses of their own: { \"linux\": [\"web1\", \"web2\", \"db1\"], \"mac\": [\"mini\"], \"all\": [\"linux\", \"mac\"], \"db1\": \"db1.example.com\", \"web2\": {\"address\": \"10.0.0.5\", \"user\": \"deploy\"} } An array of strings is a group. A member names a group or a host, or, after -, a host or a group to remove. A member that names no group is a host whose address is its name. A string is a host's address, needed only when it differs from the name. An object with address is the same, with other keys kept for your reference. Users, ports, and keys belong in /.ssh/config. A host or group name holds only letters, digits, ., , and -, and starts with a letter, a digit, or . A name reaches remote command lines and log paths, so playbash refuses any other before it connects."
     },
     {
-      "id": 32,
+      "id": 33,
       "page": "Usage",
       "title": "Usage",
       "heading": "A host's own playbooks and pushed ones",
@@ -271,7 +279,7 @@
       "text": "all is an ordinary group, kept by convention for the hosts that playbash run all daily maintains. Every run stages the PTY wrapper, the helper, and the package-manager steps in /.cache/playbash-staging/ on each host. One SSH call compares their SHA-256 hashes with the package's copies, and a file that differs is uploaded. Then run uses the host's own /.local/bin/playbash-NAME; a host without it gets this machine's copy pushed, your /.local/bin/playbash-NAME or else the bundled example, and its status line says (pushed). exec stages only the wrapper. put and get need SSH alone; run, exec, and push also need Python 3 on the host. Keep your hosts in groups by operating system and build all from them, so a host added without a group stays out of all."
     },
     {
-      "id": 33,
+      "id": 34,
       "page": "Usage",
       "title": "Usage",
       "heading": "Group arithmetic",
@@ -279,7 +287,7 @@
       "text": "A group's hosts are its additions, in order and without duplicates, minus its removals. A removal applies wherever it stands: [\"-web2\", \"all\"] is the same as [\"all\", \"-web2\"]. A group may name any group anywhere in the file. A cycle is an error that names it. Removing a name that is neither a host nor a group is an error, so a typo can't leave a host in. Target lists on the command line follow the same rules: playbash run all,-web2 daily. Start the list with an addition, since a leading -web2 reads as an option. Tab completion offers @self, the groups, and the hosts, and completes a removal after a -. To turn it on, add eval \"$(playbash --bash-completion)\" to /.bashrc."
     },
     {
-      "id": 34,
+      "id": 35,
       "page": "Usage",
       "title": "Usage",
       "heading": "@self",
@@ -287,7 +295,7 @@
       "text": "@self is this machine, under its hostname. It runs with no SSH and needs python3, and otherwise works like any other host: a playbook gets a terminal, and --sudo and Ctrl-C work. That makes it the form for scheduled runs (playbash run @self daily). It works in lists too: playbash run all,@self daily. Any other name for this machine is skipped (see Self detection), and a group can't name @self."
     },
     {
-      "id": 35,
+      "id": 36,
       "page": "Usage",
       "title": "Usage",
       "heading": "Offline hosts",
@@ -295,7 +303,7 @@
       "text": "Before any SSH work, the runner checks every target's reach in parallel with ssh -o ConnectTimeout=2 true. A host that doesn't answer shows offline and counts neither as a success nor as a failure. -N skips the check."
     },
     {
-      "id": 36,
+      "id": 37,
       "page": "Usage",
       "title": "Usage",
       "heading": "Compressed transfers",
@@ -303,7 +311,7 @@
       "text": "Transfers compress with zstd when the host has the zstd binary: put and get of a folder send a tar stream through zstd. put and get of a file send its content through zstd. Staging a folder playbook, the helper files, or a pushed script works the same way. On text such as scripts, configuration, and logs, that sends 3 to 5 times fewer bytes. A file goes through zstd whenever the host has it, even when its content is compressed already, which costs 1–2% in framing. This machine compresses with Node's built-in zstd, so it needs no zstd binary. The runner asks each host once with command -v zstd and caches the answer in /.cache/playbash/capabilities/HOST.json. playbash doctor asks again and shows zstd: present or zstd: missing on remote; run it after you install zstd on a host, or delete the host's file. A host without zstd gets an uncompressed transfer."
     },
     {
-      "id": 37,
+      "id": 38,
       "page": "Usage",
       "title": "Usage",
       "heading": "One host or many",
@@ -311,7 +319,7 @@
       "text": "A single target uses the live rectangle: the last lines of output, with terminal escapes other than colors removed. Several targets use a status board: a line for each host, updated in place, then the last lines of the host that printed most recently, kept on screen for at least 500 ms. exec shows each host's output in the summary instead; -n 5 turns the live lines on. Each host's log goes to /.cache/playbash/runs/HOST/PLAYBOOK/. After the run, each host's events print in the order of the targets, and a failed section prints its last two lines under its name. What several hosts share appears once more at the end as one line: an action of the same kind, such as ⏵ reboot · 3 hosts: web1, web2, db1, or the same warning, such as ⚠ ntp · clock is off · 2 hosts: web1, db1."
     },
     {
-      "id": 38,
+      "id": 39,
       "page": "Usage",
       "title": "Usage",
       "heading": "Keep a run's output",
@@ -319,7 +327,7 @@
       "text": "playbash prints everything a run has to say on standard output, the summary included, so a file holds the whole story: playbash run web1 daily > daily.log playbash exec all -- uname -a | less In a file or a pipe, the output is plain text: no colors, no other terminal escapes, and no live view. A progress bar leaves only its last state. Standard error holds only what went wrong with playbash itself, such as an inventory it can't read. With --report, standard output holds the report, and the summary moves to standard error. A command's output is for reading, not an exact copy. On a host, a command runs in a terminal, which joins its errors with its output. To copy a file, use get. If the reader quits, as head does, the run goes on, and its log has the rest of the output. To cancel the run, press Ctrl-C. A run on one host says so if standard error is a terminal. To turn off colors on a terminal, set NOCOLOR, or PLAYBASHNOCOLOR for playbash alone, to any value."
     },
     {
-      "id": 39,
+      "id": 40,
       "page": "Usage",
       "title": "Usage",
       "heading": "Interrupt a run with Ctrl-C",
@@ -327,7 +335,7 @@
       "text": "A single Ctrl-C interrupts the running section of the host on screen, and the run goes on. Use it when one host shows something wrong while the others still work. A second Ctrl-C within 2 seconds cancels the whole run. The host on screen is the one the status board showed a second before the press, since focus can move just before the press lands. The board keeps that host on screen for 3 seconds and names it. In a single-host run, it's that host. A quiet host is marked. When a host prints nothing for 30 seconds, the live view says how long it has been: · quiet 95s. It may be working, like a copy that prints nothing, or it may wait for a server that stalled. playbash never stops it for that by itself. What stops is the section that host runs. Its playbook goes on to the next section, the summary lists the section as interrupted, and the host ends with exit 1. With exec, the command stops. Without a live view, as under a scheduler, with the output in a file or a pipe, and during put and get, a single Ctrl-C cancels everything."
     },
     {
-      "id": 40,
+      "id": 41,
       "page": "Usage",
       "title": "Usage",
       "heading": "Self detection",
@@ -335,7 +343,7 @@
       "text": "The runner compares each target's resolved IP address with this machine's network interfaces and loopback addresses. A target that matches is this machine: A target that is this machine is dropped with a notice, unless the list names @self. A list of nothing but this machine is refused with the same hint. With @self, this machine runs locally with the same summary. Its address is localhost, so it runs locally even when DNS can't place the machine. Two cases fool the check: a VPN interface's address counts as this machine, and an /.ssh/config alias that only SSH resolves isn't seen as this machine. @self runs this machine locally either way."
     },
     {
-      "id": 41,
+      "id": 42,
       "page": "Usage",
       "title": "Usage",
       "heading": "Per-run logs",
@@ -343,7 +351,7 @@
       "text": "Every run writes the host's full output, raw terminal escapes included, to /.cache/playbash/runs/HOST/PLAYBOOK/TIMESTAMP.log. Don't print these files with cat: an escape sequence in the raw output can take over your terminal. playbash log removes the dangerous escapes, and keeps colors on a terminal. When a run fails, its summary prints the command that opens the log, then the path, which stays right after a rerun: playbash log # the latest run on any host playbash log db1 # the latest run on db1 playbash log db1 daily # the latest daily run on db1 To count logs and prune old ones, use --stats and --prune: playbash log --stats # by host playbash log --stats --by-command # by host and playbook playbash log --prune 7d # a dry run: what would be deleted playbash log --prune 7d --apply # delete for real playbash log db1 --prune 3d --apply # one host only AGE takes w (weeks), d (days), h (hours), or m (minutes). Empty folders are removed after pruning."
     },
     {
-      "id": 42,
+      "id": 43,
       "page": "Usage",
       "title": "Usage",
       "heading": "Diagnostics",
@@ -351,7 +359,7 @@
       "text": "playbash doctor checks this machine's setup and every host's reach, with a hint under each failure: playbash doctor On this machine, it checks: /.ssh/config exists, with ControlMaster, ControlPersist, and ControlPath as ssh -G resolves them. A private key exists in /.ssh, and ssh-agent holds at least one key. The inventory is present and valid. Your playbooks in /.local/bin/playbash- are executable, and which bundled ones run. The package's helper files are in place. Your host-local additions parse. python3 is on PATH. The run logs: their count and total size. For each host the inventory lists, in parallel, it checks: Reach, with ssh -o BatchMode=yes -o ConnectTimeout=5 HOST true. A failure is classified (auth, timeout, refused, unknown host, host key) with a hint for each. A short host name (no . or :) without a Host entry in /.ssh/config gets a warning. zstd on the host. The host's local additions. It ends with a count of the checks that passed, warned, and failed, and exits 1 if any failed."
     },
     {
-      "id": 43,
+      "id": 44,
       "page": "Usage",
       "title": "Usage",
       "heading": "Scheduled runs",
@@ -359,7 +367,7 @@
       "text": "To run a playbook on a schedule, have each machine run its own copy on @self from cron, a systemd timer, or launchd: playbash run @self daily The output is plain text, ready for a log; see Keep a run's output. Nobody is there to press Ctrl-C when a command hangs. To stop a host that prints nothing for a given number of seconds, set PLAYBASHSTDINWATCHTIMEOUT. Choose more than your quietest step needs: PLAYBASHSTDINWATCHTIMEOUT=1800 playbash run @self daily"
     },
     {
-      "id": 44,
+      "id": 45,
       "page": "Usage",
       "title": "Usage",
       "heading": "Sudo support",
@@ -367,7 +375,7 @@
       "text": "By default, playbash recognizes a password prompt (sudo, doas, or Password:) and stops that host with needs sudo in the summary. That suits targets with passwordless rules for the commands their playbooks run; see Passwordless sudo and doas. A stopped host's whole process tree on the target ends too, so no sudo is left waiting there. For targets that need a password, pass --sudo: playbash exec db1 --sudo 'sudo apt update' playbash run all daily --sudo You type the password once, before the run, with echo off. The runner types it into each host's prompt when the prompt appears, the same password for every host. A wrong password stops its host with wrong password within about 3 seconds. Every prompt gets the password. sudo remembers it for five minutes in the same session, so a long playbook can prompt more than once. The password stays in the runner's memory and travels only through the encrypted SSH channel to the host's prompt. sudo and doas turn echo off before they read, so the password doesn't appear in the output. Text that only looks like a prompt gets no password, because echo is on."
     },
     {
-      "id": 45,
+      "id": 46,
       "page": "Usage",
       "title": "Usage",
       "heading": "Sudo for put and get",
@@ -375,7 +383,7 @@
       "text": "put and get take --sudo too, for root-owned paths on the targets: playbash put db1 --sudo ./nginx.conf /etc/nginx/nginx.conf playbash get db1 --sudo /etc/shadow A transfer wraps the host's command in sudo -k -S sh -c '...' and sends the password ahead of the file content on standard input; -k makes sudo read the password even when it remembers one. A wrong password is recognized from sudo's message. --sudo doesn't cover root-owned files on this machine: copy one somewhere readable with sudo cp first."
     },
     {
-      "id": 46,
+      "id": 47,
       "page": "Usage",
       "title": "Usage",
       "heading": "Design notes",

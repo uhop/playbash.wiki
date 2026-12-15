@@ -176,11 +176,21 @@ playbash_pkg_reboot_check
 - `playbash_pkg_reboot_check` reports a reboot that installed updates wait for:
   `/var/run/reboot-required` on Debian, or `needs-restarting -r` on Fedora.
 
-`-y` answers the manager's prompts. `softwareupdate` runs as you, and some macOS updates, usually
-macOS itself, ask for a password; that host then stops with `needs sudo`. Each step prints its
-command line in the heading's color, then runs it, through `sudo` where it needs root. The command
-lines never change, so a passwordless rule can name each one; for the list, the rules, and hosts
-that use `doas`, see [Passwordless sudo and doas](./Passwordless-sudo-and-doas).
+`-y` answers the manager's prompts. Each step prints its command line in the heading's color, then
+runs it, through `sudo` where it needs root. Those command lines never change, so a passwordless
+rule can name each one; for the list, the rules, and hosts that use `doas`, see
+[Passwordless sudo and doas](./Passwordless-sudo-and-doas).
+
+On a Mac, `softwareupdate` runs as you and installs the updates that need no restart. An update that
+restarts the Mac, usually macOS itself, needs your password, so the step only prepares the way:
+
+- The first run that finds the update starts its download in the background and reports it, as in
+  `macOS 27.4 started downloading in the background`. The run goes on to the next package manager.
+- Later runs report `macOS 27.4 is still downloading` or `macOS 27.4 waits to be installed`.
+- If macOS refuses the download, or the download stops, the summary shows a warning with the reason.
+
+When several such updates wait, the step reports each one and downloads none. To install one, see
+[macOS updates that restart the Mac](./Passwordless-sudo-and-doas#macos-updates-that-restart-the-mac).
 
 ## Bundled examples
 
