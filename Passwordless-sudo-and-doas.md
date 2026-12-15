@@ -27,6 +27,12 @@ you, so no rule covers them. Most macOS updates install without a password, but 
 updates to macOS itself, ask for one. `playbash` then stops that host with `needs sudo`, which tells
 you such an update is waiting; install it at the Mac.
 
+On a Mac with Apple silicon, you can also install it over SSH, with
+`sudo softwareupdate -i LABEL --user NAME --stdinpass -R`. Replace `LABEL` with the label that
+`softwareupdate -l` prints, and `NAME` with an account that owns the startup disk. The command reads
+that account's password from stdin, rejects a wrong one only after it downloads the update, and
+restarts the Mac. If FileVault is on, the Mac can wait at startup until someone unlocks it.
+
 ## Why each rule names its arguments
 
 A rule that allows a command with any arguments allows a root shell. Package managers take options,
