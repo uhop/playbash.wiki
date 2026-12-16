@@ -50,6 +50,7 @@ Every command takes its targets first: a comma-separated list of hosts and group
 | ------------------- | ------------------------------------------------------------------------------------------- |
 | `-n, --lines N`     | Lines of live output (5 by default for `run`, `push`, and `debug`; 0 for `exec`)            |
 | `-p, --parallel N`  | Hosts at a time (0 by default, which means all)                                             |
+| `--asc`, `--desc`   | Sort the hosts by name, from A to Z or from Z to A (in the order of the targets by default) |
 | `--sudo`            | Ask for a password once and type it into each host's prompt ([Sudo support](#sudo-support)) |
 | `--report`          | Print a plain-text summary of the actionable events on stdout (`run`, `push`)               |
 | `-N, --no-precheck` | Skip the reach check before the run                                                         |
@@ -222,20 +223,23 @@ host without zstd gets an uncompressed transfer.
 ## One host or many
 
 A single target uses the **live rectangle**: the last lines of output, with terminal escapes other
-than colors removed.
+than colors removed. In a live view, blank lines in a row show as one; a file and `playbash log`
+keep them all.
 
 Several targets use a **status board**: a line for each host, updated in place, then the last lines
 of the host that printed most recently, kept on screen for at least 500 ms. `exec` shows each host's
 output in the summary instead; `-n 5` turns the live lines on. Each host's log goes to
 `~/.cache/playbash/runs/HOST/PLAYBOOK/`.
 
-The board lists the hosts in the order of the targets, with the finished ones first. On a short
-terminal, it shows fewer live lines, then fewer hosts, and counts the rest:
-`… 8 more: 6 running, 1 failed, 1 ok`.
+The board lists the hosts in the order of the targets, with the finished ones first. `--asc` and
+`--desc` sort them by name in the board and in the summary; with `-p`, hosts start in that order
+too. If you give both, the last one wins. On a short terminal, it shows fewer live lines, then fewer
+hosts, and counts the rest: `… 8 more: 6 running, 1 failed, 1 ok`.
 
-After the run, each host's events print in the order of the targets, and a failed section prints its
-last two lines under its name. What several hosts share appears once more at the end as one line: an
-action of the same kind, such as `⏵ reboot · 3 hosts: web1, web2, db1`, or the same warning, such as
+After the run, each host's events print in the order of the targets, or sorted if you asked for it,
+and a failed section prints its last two lines under its name. What several hosts share appears once
+more at the end as one line: an action of the same kind, such as
+`⏵ reboot · 3 hosts: web1, web2, db1`, or the same warning, such as
 `⚠ ntp · clock is off · 2 hosts: web1, db1`.
 
 ## Keep a run's output
