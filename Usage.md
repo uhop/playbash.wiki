@@ -229,6 +229,10 @@ of the host that printed most recently, kept on screen for at least 500 ms. `exe
 output in the summary instead; `-n 5` turns the live lines on. Each host's log goes to
 `~/.cache/playbash/runs/HOST/PLAYBOOK/`.
 
+The board lists the hosts in the order of the targets, with the finished ones first. On a short
+terminal, it shows fewer live lines, then fewer hosts, and counts the rest:
+`… 8 more: 6 running, 1 failed, 1 ok`.
+
 After the run, each host's events print in the order of the targets, and a failed section prints its
 last two lines under its name. What several hosts share appears once more at the end as one line: an
 action of the same kind, such as `⏵ reboot · 3 hosts: web1, web2, db1`, or the same warning, such as
