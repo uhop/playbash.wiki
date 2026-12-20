@@ -71,7 +71,8 @@ The helper runs under bash 3.2, so a playbook that uses only it runs on a Mac's 
 
 - `playbash_section NAME COMMAND [ARGS...]` prints NAME as a heading, then runs COMMAND, a function
   or a program, in a subshell with `set -e` on. A failure is recorded under NAME, and the playbook
-  goes on to the next line.
+  goes on to the next line. When COMMAND leaves the terminal changed, such as in raw mode, where
+  Ctrl-C does nothing, the section puts the settings back.
 - `playbash_section_report` returns 1 when any section failed. Make it the playbook's last command,
   so the run's status says whether every section passed. Run by hand, it also lists the failed ones.
 - `playbash_section_reset` forgets the failures recorded so far.
@@ -111,8 +112,8 @@ End `update-stacks` and `update-packages` with `playbash_section_report` too. Th
 leaves out `docker` and `updates`, which failed only because a section inside them did.
 
 A single Ctrl-C at the runner interrupts the section running on the host on screen, and the playbook
-goes on. Run by hand, one Ctrl-C ends the running section, and a second within 2 seconds ends the
-playbook.
+goes on. Run by hand, a playbook is a script like any other: one Ctrl-C ends it, also in a terminal
+that an earlier command left in raw mode.
 
 ### Events
 
