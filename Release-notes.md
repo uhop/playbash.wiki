@@ -1,5 +1,33 @@
 # Release notes
 
+## 4.3.0 (2026-12-20)
+
+- **Breaking: one Ctrl-C ends a playbook that you run by hand**, as it ends any script. Through
+  4.2.0, it ended the running section, and a second one within 2 seconds ended the playbook. In a
+  `playbash` run, one Ctrl-C still ends only the running section of the host on screen. For more
+  information, see [Interrupt a run with Ctrl-C](./Usage#interrupt-a-run-with-ctrl-c).
+- **A broken terminal is put right.** A command can leave the terminal in raw mode, where Ctrl-C has
+  no effect and each line starts where the last one ended. chezmoi 2.75.0 can do that
+  ([chezmoi issue 5338](https://github.com/twpayne/chezmoi/issues/5338)). `playbash_section` puts
+  the terminal's settings back after its command, and a playbook that starts in such a terminal
+  corrects it first.
+- **Live views that fit the terminal.** On a short terminal, the status board shows fewer live
+  lines, then fewer hosts, and counts the rest. 4.2.0 left a copy of the board on the screen at each
+  update. Tabs, emoji, and East Asian characters keep the rows in line, and blank lines in a row
+  show as one. For more information, see [One host or many](./Usage#one-host-or-many).
+- **Hosts in the order that you type them.** The board lists them so, with the finished ones first;
+  4.2.0 listed them from Z to A. `--asc` and `--desc` sort the hosts by name in the board, the
+  summary, and the report, and set the order that they start in with `-p`.
+- **Warnings you can read on a white background.** A playbook run by hand prints its warnings in
+  orange, the color that the summary uses. 4.2.0 printed them in yellow.
+
+Fixed:
+
+- A Ctrl-C typed as soon as the `--sudo` password prompt showed could be lost, and the prompt
+  stayed.
+
+Internal: both live views draw through one class.
+
 ## 4.2.0 (2026-12-15)
 
 **Upgrade if you use `--sudo`.** Through 4.1.0, a line of a host's output that only looked like a
